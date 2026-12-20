@@ -1,0 +1,36 @@
+{
+  "name": "teacher-ai",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TEACHER AI — AI-powered teaching, planning, and assessment assistant (no-database build phase).",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "bootstrap": "^5.3.5",
+    "bootstrap-icons": "^1.11.3",
+    "docx": "^9.5.0",
+    "jszip": "^3.10.2",
+    "next": "^15.3.0",
+    "pdf-lib": "^1.17.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "unpdf": "^3.1.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^9.24.0",
+    "eslint-config-next": "^15.3.0",
+    "typescript": "^5.8.3",
+    "vitest": "^3.1.1"
+  }
+}
