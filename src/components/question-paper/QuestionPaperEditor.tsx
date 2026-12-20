@@ -16,7 +16,6 @@ import {
 } from "@/lib/contracts/question-paper";
 import { DifficultyLevel } from "@/lib/contracts/common";
 import {
-  computePaperBlueprintReport,
   computeSectionEffectiveMarks,
   renumberPaperQuestions,
   validateQuestionPaper,
@@ -25,8 +24,6 @@ import { createBlankAnswerKeyFromPaper } from "@/lib/templates/answer-key-templa
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { ExportActions } from "@/components/common/ExportActions";
 import { OriginBadge, StatusBadge } from "@/components/common/StatusBadges";
-import { ValidationPanel } from "@/components/common/ValidationPanel";
-import { BlueprintCompliancePanel } from "./BlueprintCompliancePanel";
 import { createId } from "@/lib/utils/id";
 import { formatMinutes, formatNumber } from "@/lib/utils/format";
 
@@ -40,7 +37,6 @@ export function QuestionPaperEditor({ paper }: { paper: QuestionPaperDocument })
   const [activeSectionId, setActiveSectionId] = useState<string>(paper.sections[0]?.id ?? "");
 
   const validation = useMemo(() => validateQuestionPaper(paper), [paper]);
-  const blueprintReport = useMemo(() => computePaperBlueprintReport(paper), [paper]);
 
   const updatePaper = (next: QuestionPaperDocument) => {
     upsertResource({ ...next, updatedAt: new Date().toISOString() });
@@ -281,42 +277,9 @@ export function QuestionPaperEditor({ paper }: { paper: QuestionPaperDocument })
       )}
 
       <div className="row g-3 align-items-start">
-        {/* Left validation + blueprint compliance + section nav */}
-        <div className="col-lg-4 order-lg-2">
+        {/* Compact section quick-jump */}
+        <div className="col-lg-3 order-lg-2">
           <div className="tai-sticky-panel d-flex flex-column gap-3">
-            <BlueprintCompliancePanel
-              report={blueprintReport}
-              structuralPassed={validation.isValid}
-              allocationDeviations={paper.allocationDeviations}
-              allocationRouteGuarantee={paper.allocationRouteGuarantee}
-            />
-
-            <ValidationPanel
-              title="Paper Validation"
-              result={validation}
-              extraContent={
-                <div className="small border-bottom pb-2 mb-2 d-flex flex-column gap-1">
-                  <div className="d-flex justify-content-between">
-                    <span>Effective Total Marks</span>
-                    <strong
-                      className={
-                        validation.summary.computedTotalMarks === paper.totalMarks
-                          ? "text-success"
-                          : "text-danger"
-                      }
-                    >
-                      {formatNumber(Number(validation.summary.computedTotalMarks))} /{" "}
-                      {formatNumber(paper.totalMarks)}
-                    </strong>
-                  </div>
-                  <div className="d-flex justify-content-between text-muted">
-                    <span>Total Questions</span>
-                    <span>{String(validation.summary.totalQuestions)}</span>
-                  </div>
-                </div>
-              }
-            />
-
             <div className="tai-card p-3">
               <div className="small fw-bold text-uppercase text-muted mb-2">Sections</div>
               <div className="list-group list-group-flush">
@@ -343,21 +306,11 @@ export function QuestionPaperEditor({ paper }: { paper: QuestionPaperDocument })
                 })}
               </div>
             </div>
-
-            {paper.generationMeta && (
-              <div className="tai-card p-3 small text-muted">
-                <div className="fw-semibold text-dark mb-1">Generation Trace</div>
-                <div>Provider: {paper.generationMeta.provider}</div>
-                <div>Model: {paper.generationMeta.model}</div>
-                <div>Prompt: {paper.generationMeta.promptVersion}</div>
-                <div>Duration: {(paper.generationMeta.durationMs / 1000).toFixed(1)}s</div>
-              </div>
-            )}
           </div>
         </div>
 
         {/* Main document editor */}
-        <div className="col-lg-8 order-lg-1 d-flex flex-column gap-3">
+        <div className="col-lg-9 order-lg-1 d-flex flex-column gap-3">
           {/* General instructions */}
           <div className="tai-card p-3">
             <label className="form-label small fw-bold text-tai-primary mb-1">

@@ -26,7 +26,6 @@ import {
   BLUEPRINT_PRESETS,
   BlueprintPreset,
   createBlankQuestionPaperFromInput,
-  createSampleDemoQuestionPaper,
 } from "@/lib/templates/question-paper-templates";
 import { validateQuestionPaperBlueprint } from "@/lib/validators/question-paper-validator";
 import { buildDeterministicAllocationPlan } from "@/lib/blueprint/allocation-engine";
@@ -343,13 +342,6 @@ export function QuestionPaperSetupForm() {
     );
     upsertResource(blank);
     router.push(`/question-papers/${blank.id}`);
-  };
-
-  const handleLoadSample = () => {
-    const sample = createSampleDemoQuestionPaper(settings.schoolName);
-    sample.teacherName = settings.teacherName;
-    upsertResource(sample);
-    router.push(`/question-papers/${sample.id}`);
   };
 
   const easyMarks = Math.round((totalMarks * difficultyMix.easy) / 100);
@@ -1193,25 +1185,15 @@ export function QuestionPaperSetupForm() {
         <div className="col-lg-4">
           <div className="tai-sticky-panel d-flex flex-column gap-3">
             <ValidationPanel
-              title="Pre-Generation Blueprint Check"
+              title="Paper Check"
               result={blueprintValidation}
               extraContent={
                 <div className="small border-bottom pb-2 mb-2 d-flex flex-column gap-1">
                   <div className="d-flex justify-content-between">
-                    <span>Effective / Target Marks</span>
+                    <span>Marks</span>
                     <strong className={computedTotal === totalMarks ? "text-success" : "text-danger"}>
                       {computedTotal} / {totalMarks}
                     </strong>
-                  </div>
-                  <div className="d-flex justify-content-between text-muted">
-                    <span>Difficulty Sum</span>
-                    <span className={Math.round(diffSum) === 100 ? "text-success fw-semibold" : "text-danger fw-semibold"}>
-                      {diffSum}%
-                    </span>
-                  </div>
-                  <div className="d-flex justify-content-between text-muted">
-                    <span>Chapters Selected</span>
-                    <span>{selectedChapters.length}</span>
                   </div>
                 </div>
               }
@@ -1242,19 +1224,11 @@ export function QuestionPaperSetupForm() {
                 disabled={generating}
                 onClick={handleCreateBlank}
               >
-                Create Blank Editable Paper
-              </button>
-              <button
-                type="button"
-                className="btn btn-outline-secondary btn-sm w-100"
-                disabled={generating}
-                onClick={handleLoadSample}
-              >
-                Load Sample 40-Mark Demo
+                Create Blank Paper
               </button>
               {!aiStatus?.configured && (
                 <div className="text-muted" style={{ fontSize: "0.75rem" }}>
-                  No AI key configured — generation will return an honest configuration error.
+                  Automatic drafting is offline. Create a blank paper to type your own questions.
                 </div>
               )}
             </div>
