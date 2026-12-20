@@ -11,8 +11,7 @@ export default function NewLessonPlanPage() {
         </Link>
         <h1 className="h4 fw-bold text-tai-primary mt-1 mb-1">Create Lesson Plan</h1>
         <p className="text-muted small mb-0">
-          Choose planning mode, curriculum topic, and available teaching time to draft an editable
-          classroom plan.
+          Follow the 3 simple steps below to set up and create your lesson plan.
         </p>
       </div>
       <LessonPlanSetupForm />
