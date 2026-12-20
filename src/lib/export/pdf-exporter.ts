@@ -406,13 +406,9 @@ async function writeQuestionPaperPdf(
   w.drawCentered(paper.title, 10.5, w.regular, MUTED_COLOR, 8);
 
   w.drawMetaGrid([
-    ["Board / Class", `${paper.board} · ${paper.classLevel}`, "Subject", paper.subject],
-    ["Academic Year", paper.academicYear, "Language", paper.language],
+    ["Class", paper.classLevel, "Subject", paper.subject],
     ["Maximum Marks", formatNumber(paper.totalMarks), "Time Allowed", formatMinutes(paper.durationMinutes)],
-    ["Chapters", paper.chapters.join(", "), "Status", isDraft ? "Draft" : "Reviewed"],
-    ...(paper.teacherName?.trim()
-      ? ([["Prepared By", paper.teacherName.trim(), "Exam Date", paper.examDate || "-"]] as Array<[string, string, string, string]>)
-      : []),
+    ["Chapters", paper.chapters.join(", "), "Exam Date", paper.examDate || "-"],
   ]);
 
   if (paper.generalInstructions.length > 0) {
