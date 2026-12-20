@@ -48,18 +48,15 @@ export default function SettingsPage() {
   return (
     <div className="d-flex flex-column gap-3" style={{ maxWidth: 880 }}>
       <div>
-        <h1 className="h4 fw-bold text-tai-primary mb-1">Settings & Export Preferences</h1>
+        <h1 className="h4 fw-bold text-tai-primary mb-1">Settings</h1>
         <p className="text-muted small mb-0">
-          Set defaults used across Question Paper Maker, Answer Key Generator, Lesson Planner, and
-          DOCX/PDF exports.
+          Set your name, school, and default options used when making papers, answer keys, and lesson plans.
         </p>
       </div>
 
       <div className="alert alert-light border small py-2 px-3 mb-0">
-        <i className="bi bi-clock-history text-warning-emphasis me-2" aria-hidden="true" />
-        <strong>Session-only preferences:</strong> Because database persistence is postponed in this
-        phase, updated settings apply immediately for your current browser session and reset on full
-        page reload.
+        <i className="bi bi-info-circle text-tai-primary me-2" aria-hidden="true" />
+        Settings apply until you close or refresh this page.
       </div>
 
       <form onSubmit={handleSave} className="d-flex flex-column gap-3">
@@ -339,7 +336,7 @@ export default function SettingsPage() {
 
         <div className="d-flex flex-wrap gap-2">
           <button type="submit" className="btn btn-primary px-4">
-            Apply Session Preferences
+            Save Settings
           </button>
           <button
             type="button"
@@ -354,42 +351,30 @@ export default function SettingsPage() {
         </div>
       </form>
 
-      {/* Read-only server AI provider status */}
+      {/* Simple drafting status */}
       <div className="tai-card p-4">
-        <div className="d-flex align-items-center justify-content-between mb-2">
-          <h2 className="h6 fw-bold mb-0">Server AI Integration Status</h2>
+        <div className="d-flex align-items-center justify-content-between mb-1">
+          <h2 className="h6 fw-bold mb-0">Automatic Drafting Status</h2>
           <button
             type="button"
             className="btn btn-sm btn-outline-secondary"
             onClick={() => void refreshAiStatus()}
           >
-            Refresh
+            Recheck
           </button>
         </div>
-        <p className="small text-muted mb-2">
-          API keys live strictly on the server in <code>.env.local</code> and are never sent to the
-          browser.
-        </p>
-        <div className="small">
-          <div>
-            <strong>Status:</strong>{" "}
-            {aiStatus?.configured ? (
-              <span className="text-success fw-semibold">
-                Connected ({aiStatus.activeProvider} · {aiStatus.activeModel})
-              </span>
-            ) : (
-              <span className="text-warning-emphasis fw-semibold">Not configured</span>
-            )}
-          </div>
-          <div>
-            <strong>Selection Mode:</strong> <code>{aiStatus?.mode ?? "auto"}</code>
-          </div>
-          <div>
-            <strong>Configured Providers:</strong>{" "}
-            {aiStatus?.configuredProviders?.length
-              ? aiStatus.configuredProviders.join(", ")
-              : "None (add GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY)"}
-          </div>
+        <div className="small text-muted">
+          {aiStatus?.configured ? (
+            <span className="text-success fw-semibold">
+              <i className="bi bi-check-circle-fill me-1" aria-hidden="true" />
+              Ready to draft papers, answer keys, and lesson plans.
+            </span>
+          ) : (
+            <span className="text-warning-emphasis fw-semibold">
+              <i className="bi bi-exclamation-circle me-1" aria-hidden="true" />
+              Currently unavailable — contact your school administrator to turn it on.
+            </span>
+          )}
         </div>
       </div>
     </div>

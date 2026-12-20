@@ -99,7 +99,7 @@ export default function ResourcesPage() {
     } catch (err) {
       setImportMessage({
         tone: "danger",
-        text: err instanceof Error ? err.message : "Failed to import JSON file.",
+        text: err instanceof Error ? err.message : "Could not open this backup file.",
       });
     }
   };
@@ -116,10 +116,9 @@ export default function ResourcesPage() {
     <div className="d-flex flex-column gap-3">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <h1 className="h4 fw-bold text-tai-primary mb-1">Session Workspace</h1>
+          <h1 className="h4 fw-bold text-tai-primary mb-1">My Work</h1>
           <p className="text-muted small mb-0">
-            Search, organize, import, and export resources held in memory for this browser tab.
-            No database is connected yet.
+            Find, rename, copy, download, or restore your papers, answer keys, and lesson plans.
           </p>
         </div>
         <div className="d-flex flex-wrap gap-2">
@@ -136,7 +135,7 @@ export default function ResourcesPage() {
             onClick={() => fileInputRef.current?.click()}
           >
             <i className="bi bi-upload me-1" aria-hidden="true" />
-            Import JSON
+            Open Backup
           </button>
           {resources.length > 0 && (
             <button
@@ -146,12 +145,12 @@ export default function ResourcesPage() {
                 exportWorkspaceAsJson(resources);
                 setImportMessage({
                   tone: "success",
-                  text: `Downloaded JSON backup for all ${resources.length} session resource(s).`,
+                  text: `Saved a backup file with all ${resources.length} item(s).`,
                 });
               }}
             >
               <i className="bi bi-download me-1" aria-hidden="true" />
-              Backup All ({resources.length})
+              Save Backup ({resources.length})
             </button>
           )}
           {resources.length > 0 && (
@@ -159,24 +158,23 @@ export default function ResourcesPage() {
               type="button"
               className="btn btn-sm btn-outline-danger"
               onClick={() => {
-                if (window.confirm("Clear all temporary session resources? Unexported drafts will be lost.")) {
+                if (window.confirm("Remove all items from this page? Any work you have not downloaded will be lost.")) {
                   clearSession();
                 }
               }}
             >
               <i className="bi bi-trash3 me-1" aria-hidden="true" />
-              Clear Session
+              Clear All
             </button>
           )}
         </div>
       </div>
 
       <div className="alert alert-light border d-flex align-items-start gap-2 py-2 px-3 small mb-0">
-        <i className="bi bi-clock-history text-warning-emphasis mt-1 flex-shrink-0" aria-hidden="true" />
+        <i className="bi bi-info-circle text-tai-primary mt-1 flex-shrink-0" aria-hidden="true" />
         <div>
-          <strong>Session-only storage:</strong> Items stay in memory for this browser tab only.
-          Reloading or closing this tab clears unexported drafts — use <strong>Backup All</strong>{" "}
-          or per-item <strong>DOCX / PDF / JSON</strong> downloads to keep permanent copies.
+          Work is kept only until you close this page. Click <strong>Save Backup</strong> or download
+          <strong> Word / PDF</strong> to keep your files on your computer.
         </div>
       </div>
 
@@ -242,11 +240,11 @@ export default function ResourcesPage() {
       {filtered.length === 0 ? (
         <EmptyState
           icon="bi-folder2-open"
-          title={resources.length === 0 ? "Your session workspace is empty" : "No matching resources"}
+          title={resources.length === 0 ? "Nothing saved yet" : "No matching items"}
           description={
             resources.length === 0
-              ? "Create a new Question Paper, Answer Key, or Lesson Plan — or import a previously downloaded TEACHER AI .json file."
-              : "Adjust your search text or filters to see other resources in this session."
+              ? "Create a Question Paper, Answer Key, or Lesson Plan — or open a saved backup file."
+              : "Try a different search or filter."
           }
           primaryAction={{ label: "Create Question Paper", href: "/question-papers/new" }}
           secondaryAction={
@@ -255,7 +253,7 @@ export default function ResourcesPage() {
               className="btn btn-sm btn-outline-secondary"
               onClick={() => fileInputRef.current?.click()}
             >
-              Import JSON File
+              Open Backup File
             </button>
           }
         />

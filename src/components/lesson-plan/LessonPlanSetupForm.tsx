@@ -24,7 +24,6 @@ import {
 import { buildDeterministicLessonSchedule } from "@/lib/scheduling/lesson-scheduler";
 import {
   createBlankLessonPlanFromInput,
-  createSampleDemoLessonPlan,
 } from "@/lib/templates/lesson-plan-templates";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { AiStatusBanner } from "@/components/common/AiStatusBanner";
@@ -388,12 +387,6 @@ export function LessonPlanSetupForm() {
     );
     upsertResource(plan);
     router.push(`/lesson-plans/${plan.id}`);
-  };
-
-  const handleLoadSample = () => {
-    const sample = createSampleDemoLessonPlan(settings.schoolName);
-    upsertResource(sample);
-    router.push(`/lesson-plans/${sample.id}`);
   };
 
   const effectivePeriodCount = planningMode === "daily" ? 1 : availablePeriods;
@@ -1156,23 +1149,13 @@ export function LessonPlanSetupForm() {
             onClick={handleCreateBlank}
           >
             <i className="bi bi-pencil-square me-1" aria-hidden="true" />
-            Create Blank Schedule Plan
-          </button>
-          <button
-            type="button"
-            className="btn btn-outline-secondary btn-sm"
-            disabled={generating}
-            onClick={handleLoadSample}
-          >
-            Load Sample 3-Period Demo Plan
+            Create Blank Lesson Plan
           </button>
         </div>
 
         {!aiStatus?.configured && (
           <div className="text-muted small mt-2">
-            No AI API key set yet — generating with AI will report the missing configuration
-            honestly. Use blank schedule creation or the sample demo plan to test editing,
-            timing validation, and DOCX/PDF export.
+            Automatic drafting is offline. Create a blank lesson plan to fill it in manually.
           </div>
         )}
       </div>

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { EmptyState } from "@/components/common/EmptyState";
-import { OriginBadge, StatusBadge } from "@/components/common/StatusBadges";
+import { StatusBadge } from "@/components/common/StatusBadges";
 import { formatDateTime, formatNumber } from "@/lib/utils/format";
 
 export default function AnswerKeysPage() {
@@ -16,10 +16,9 @@ export default function AnswerKeysPage() {
     <div className="d-flex flex-column gap-3">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
         <div>
-          <h1 className="h4 fw-bold text-tai-primary mb-1">Answer Key Generator</h1>
+          <h1 className="h4 fw-bold text-tai-primary mb-1">Answer Keys</h1>
           <p className="text-muted small mb-0">
-            Generate model answers, point-wise marking schemes, numerical steps, and review flags
-            aligned 1-to-1 to a real question paper.
+            Create model answers and marking steps from your question paper, then download as Word or PDF.
           </p>
         </div>
         <Link href="/answer-keys/new" className="btn btn-sm btn-primary">
@@ -31,8 +30,8 @@ export default function AnswerKeysPage() {
       {keys.length === 0 ? (
         <EmptyState
           icon="bi-key"
-          title="No answer keys in this session yet"
-          description="Select an existing Question Paper in your session to build an aligned model answer and marking scheme with rubric checks and DOCX/PDF export."
+          title="No answer keys yet"
+          description="Pick one of your question papers to create model answers and marking steps."
           primaryAction={{ label: "Create Answer Key", href: "/answer-keys/new" }}
         />
       ) : (
@@ -42,7 +41,6 @@ export default function AnswerKeysPage() {
               <div className="tai-card tai-card-hover p-3 h-100 d-flex flex-column">
                 <div className="d-flex flex-wrap gap-1 mb-2">
                   <StatusBadge status={ak.status} />
-                  <OriginBadge origin={ak.origin} />
                 </div>
                 <Link
                   href={`/answer-keys/${ak.id}`}

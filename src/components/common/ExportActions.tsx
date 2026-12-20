@@ -82,11 +82,11 @@ export function ExportActions({ resource, disabledReason, compact = false }: Exp
         <button
           type="button"
           className={`btn ${sizeClass} btn-outline-secondary d-inline-flex align-items-center gap-1`}
-          title="Download JSON backup so you can reload this draft later"
+          title="Download a backup file so you can open this work again later"
           onClick={() => exportResourceAsJson(resource)}
         >
-          <i className="bi bi-filetype-json" aria-hidden="true" />
-          <span>Save JSON</span>
+          <i className="bi bi-download" aria-hidden="true" />
+          <span>Save Backup</span>
         </button>
       </div>
 

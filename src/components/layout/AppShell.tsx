@@ -13,15 +13,12 @@ interface NavItem {
   matchPrefix?: boolean;
 }
 
-const CORE_NAV: NavItem[] = [
-  { href: "/", label: "Dashboard", icon: "bi-grid-1x2" },
+const MAIN_NAV: NavItem[] = [
+  { href: "/", label: "Home", icon: "bi-house" },
   { href: "/question-papers", label: "Question Papers", icon: "bi-file-earmark-text", matchPrefix: true },
   { href: "/answer-keys", label: "Answer Keys", icon: "bi-key", matchPrefix: true },
   { href: "/lesson-plans", label: "Lesson Plans", icon: "bi-journal-bookmark", matchPrefix: true },
-  { href: "/resources", label: "Session Workspace", icon: "bi-folder2-open", matchPrefix: true },
-];
-
-const UTILITY_NAV: NavItem[] = [
+  { href: "/resources", label: "My Work", icon: "bi-folder2-open", matchPrefix: true },
   { href: "/settings", label: "Settings", icon: "bi-sliders", matchPrefix: true },
 ];
 
@@ -39,25 +36,19 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="px-3 py-3 border-bottom d-flex align-items-center gap-2">
         <div
           className="tai-icon-badge bg-tai-primary text-white"
-          style={{ width: 38, height: 38, fontSize: "1.1rem" }}
+          style={{ width: 36, height: 36, fontSize: "1.05rem" }}
           aria-hidden="true"
         >
           <i className="bi bi-mortarboard-fill" />
         </div>
-        <div className="lh-sm">
-          <div className="fw-bold text-tai-primary" style={{ fontSize: "1rem", letterSpacing: "-0.01em" }}>
-            TEACHER AI
-          </div>
-          <div className="text-muted" style={{ fontSize: "0.72rem" }}>
-            Assessment & Planning Suite
-          </div>
+        <div className="fw-bold text-tai-primary" style={{ fontSize: "1.05rem", letterSpacing: "-0.01em" }}>
+          TEACHER AI
         </div>
       </div>
 
       <nav className="p-2 flex-grow-1" aria-label="Main navigation">
-        <div className="tai-section-divider-label mt-1 mb-1">Modules</div>
-        <div className="d-flex flex-column gap-1">
-          {CORE_NAV.map((item) => {
+        <div className="d-flex flex-column gap-1 mt-1">
+          {MAIN_NAV.map((item) => {
             const active = isActive(item);
             const count =
               item.href === "/question-papers"
@@ -89,43 +80,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             );
           })}
         </div>
-
-        <div className="tai-section-divider-label mt-3 mb-1">Preferences</div>
-        <div className="d-flex flex-column gap-1">
-          {UTILITY_NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              className={cn("tai-nav-link", isActive(item) && "active")}
-            >
-              <i className={cn("bi", item.icon)} aria-hidden="true" />
-              <span>{item.label}</span>
-            </Link>
-          ))}
-        </div>
-
-        <div className="tai-section-divider-label mt-3 mb-1">Future Roadmap</div>
-        <div className="d-flex flex-column gap-1 px-1">
-          <div className="tai-nav-link disabled-future justify-content-between" title="Planned future module — not implemented yet">
-            <span className="d-flex align-items-center gap-2">
-              <i className="bi bi-file-earmark-check" aria-hidden="true" />
-              <span>PaperCheck AI</span>
-            </span>
-            <span className="badge text-bg-light border text-muted" style={{ fontSize: "0.65rem" }}>
-              Planned
-            </span>
-          </div>
-          <div className="tai-nav-link disabled-future justify-content-between" title="Planned future module — not implemented yet">
-            <span className="d-flex align-items-center gap-2">
-              <i className="bi bi-graph-up-arrow" aria-hidden="true" />
-              <span>ClassInsight AI</span>
-            </span>
-            <span className="badge text-bg-light border text-muted" style={{ fontSize: "0.65rem" }}>
-              Planned
-            </span>
-          </div>
-        </div>
       </nav>
 
       <div className="p-3 border-top bg-light">
@@ -134,10 +88,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </div>
         <div className="text-muted text-truncate" style={{ fontSize: "0.75rem" }}>
           {settings.defaultBoard} · {settings.defaultClass}
-        </div>
-        <div className="text-muted mt-1" style={{ fontSize: "0.7rem" }}>
-          <i className="bi bi-info-circle me-1" aria-hidden="true" />
-          No database connected (session only)
         </div>
       </div>
     </div>
@@ -201,38 +151,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               TEACHER AI
             </Link>
-            <span className="tai-session-pill d-none d-sm-inline-flex" title="All created items live in memory for this browser tab only. Export DOCX, PDF, or JSON to keep your work.">
-              <i className="bi bi-clock-history" aria-hidden="true" />
-              Temporary Session · No DB
-            </span>
           </div>
 
           <div className="d-flex align-items-center gap-2 flex-shrink-0">
-            {aiStatusLoading ? (
-              <span className="tai-ai-pill-off">Checking AI…</span>
-            ) : aiStatus?.configured ? (
-              <span
-                className="tai-ai-pill-ok text-truncate"
-                style={{ maxWidth: "46vw" }}
-                title={`Active server provider: ${aiStatus.activeProvider} (${aiStatus.activeModel})`}
-              >
-                <i className="bi bi-check-circle-fill flex-shrink-0" aria-hidden="true" />
-                <span className="text-truncate">AI Ready: {aiStatus.activeProvider}</span>
-              </span>
-            ) : (
-              <span
-                className="tai-ai-pill-off text-truncate"
-                style={{ maxWidth: "46vw" }}
-                title="Configure GEMINI_API_KEY, OPENAI_API_KEY, or ANTHROPIC_API_KEY in .env.local to enable live AI generation."
-              >
+            {!aiStatusLoading && aiStatus && !aiStatus.configured && (
+              <span className="tai-ai-pill-off text-truncate" style={{ maxWidth: "60vw" }}>
                 <i className="bi bi-exclamation-circle flex-shrink-0" aria-hidden="true" />
-                <span className="text-truncate">AI Key Not Set</span>
+                <span className="text-truncate">Drafting offline</span>
               </span>
             )}
-            <Link href="/settings" className="btn btn-sm btn-light border d-none d-md-inline-flex align-items-center gap-1">
-              <i className="bi bi-sliders" aria-hidden="true" />
-              <span>Settings</span>
-            </Link>
           </div>
         </header>
 

@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { createBlankAnswerKeyFromPaper } from "@/lib/templates/answer-key-templates";
-import { createSampleDemoQuestionPaper } from "@/lib/templates/question-paper-templates";
 import { AiStatusBanner } from "@/components/common/AiStatusBanner";
 import { EmptyState } from "@/components/common/EmptyState";
 import { formatNumber } from "@/lib/utils/format";
@@ -41,12 +40,6 @@ export function AnswerKeySetupForm() {
   } | null>(null);
 
   const selectedPaper = papers.find((p) => p.id === selectedPaperId) ?? papers[0];
-
-  const handleLoadSamplePaperFirst = () => {
-    const sample = createSampleDemoQuestionPaper(settings.schoolName);
-    upsertResource(sample);
-    setSelectedPaperId(sample.id);
-  };
 
   const handleGenerateAi = async () => {
     if (!selectedPaper) return;
@@ -102,18 +95,9 @@ export function AnswerKeySetupForm() {
         <AiStatusBanner />
         <EmptyState
           icon="bi-file-earmark-text"
-          title="Select or create a question paper first"
-          description="To prevent numbering and marks drift, Answer Keys are always created directly from an existing Question Paper in your current session."
+          title="Create a question paper first"
+          description="To keep question numbers and marks matching, an answer key is always created from an existing question paper."
           primaryAction={{ label: "Create Question Paper", href: "/question-papers/new" }}
-          secondaryAction={
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
-              onClick={handleLoadSamplePaperFirst}
-            >
-              Load Sample 40-Mark Paper
-            </button>
-          }
         />
       </div>
     );
