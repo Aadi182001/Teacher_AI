@@ -15,7 +15,7 @@ import {
 import { validateAnswerKey } from "@/lib/validators/answer-key-validator";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { ExportActions } from "@/components/common/ExportActions";
-import { OriginBadge, StatusBadge } from "@/components/common/StatusBadges";
+import { OriginBadge, ProviderBadge, StatusBadge } from "@/components/common/StatusBadges";
 import { ValidationPanel } from "@/components/common/ValidationPanel";
 import { createId } from "@/lib/utils/id";
 import { formatNumber } from "@/lib/utils/format";
@@ -147,6 +147,7 @@ export function AnswerKeyEditor({ answerKey }: { answerKey: AnswerKeyDocument })
               </Link>
               <StatusBadge status={answerKey.status} />
               <OriginBadge origin={answerKey.origin} />
+              <ProviderBadge meta={answerKey.generationMeta} />
             </div>
             <input
               type="text"

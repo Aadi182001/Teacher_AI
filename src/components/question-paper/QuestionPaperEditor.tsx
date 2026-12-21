@@ -23,7 +23,7 @@ import {
 import { createBlankAnswerKeyFromPaper } from "@/lib/templates/answer-key-templates";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { ExportActions } from "@/components/common/ExportActions";
-import { OriginBadge, StatusBadge } from "@/components/common/StatusBadges";
+import { OriginBadge, ProviderBadge, StatusBadge } from "@/components/common/StatusBadges";
 import { createId } from "@/lib/utils/id";
 import { formatMinutes, formatNumber } from "@/lib/utils/format";
 
@@ -173,6 +173,7 @@ export function QuestionPaperEditor({ paper }: { paper: QuestionPaperDocument })
               </Link>
               <StatusBadge status={paper.status} />
               <OriginBadge origin={paper.origin} />
+              <ProviderBadge meta={paper.generationMeta} />
             </div>
             <input
               type="text"

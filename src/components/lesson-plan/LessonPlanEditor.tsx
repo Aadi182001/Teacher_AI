@@ -16,7 +16,7 @@ import {
 import { validateLessonPlan } from "@/lib/validators/lesson-plan-validator";
 import { useSessionWorkspace } from "@/lib/workspace/session-store";
 import { ExportActions } from "@/components/common/ExportActions";
-import { OriginBadge, StatusBadge } from "@/components/common/StatusBadges";
+import { OriginBadge, ProviderBadge, StatusBadge } from "@/components/common/StatusBadges";
 import { ValidationPanel } from "@/components/common/ValidationPanel";
 import { createId } from "@/lib/utils/id";
 
@@ -186,6 +186,7 @@ export function LessonPlanEditor({ plan }: { plan: LessonPlanDocument }) {
               </Link>
               <StatusBadge status={plan.status} />
               <OriginBadge origin={plan.origin} />
+              <ProviderBadge meta={plan.generationMeta} />
               <span className="badge text-bg-light border text-secondary">
                 {PLANNING_MODE_LABELS[plan.planningMode]}
               </span>
