@@ -1,4 +1,12 @@
-export type AiProviderName = "gemini" | "openai" | "anthropic";
+export type AiProviderName = "gemini" | "groq" | "openrouter" | "openai" | "anthropic";
+
+export const AI_PROVIDER_LABELS: Record<AiProviderName, string> = {
+  gemini: "Gemini",
+  groq: "Groq",
+  openrouter: "OpenRouter",
+  openai: "OpenAI",
+  anthropic: "Anthropic",
+};
 
 export interface AiPublicStatus {
   configured: boolean;

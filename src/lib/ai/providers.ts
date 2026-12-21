@@ -1,11 +1,63 @@
 import { AppError } from "../contracts/errors";
 import { AiCompletionRequest, AiCompletionResult, AiProviderConfig } from "./types";
 
+/** Strip any echoed secret key from upstream error snippets before surfacing or logging. */
+function sanitizeUpstreamMessage(raw: string, apiKey: string): string {
+  let text = raw.slice(0, 240);
+  if (apiKey && text.includes(apiKey)) {
+    text = text.replaceAll(apiKey, "[REDACTED]");
+  }
+  return text.replace(/AIza[0-9A-Za-z_-]{20,}/g, "[REDACTED]").replace(/sk-[0-9A-Za-z_-]{16,}/g, "[REDACTED]").replace(/gsk_[0-9A-Za-z_-]{16,}/g, "[REDACTED]");
+}
+
+function mapHttpError(
+  status: number,
+  providerLabel: string,
+  bodyText: string,
+  apiKey: string,
+  envHint: string,
+): AppError {
+  const safeHint = sanitizeUpstreamMessage(bodyText, apiKey) || envHint;
+  if (status === 429) {
+    return new AppError({
+      code: "RATE_LIMIT",
+      status: 429,
+      message: `${providerLabel} rate limit reached (HTTP 429).`,
+      hint: safeHint,
+    });
+  }
+  if (status === 401 || status === 403) {
+    return new AppError({
+      code: "AI_PROVIDER_ERROR",
+      status,
+      message: `${providerLabel} authentication failed (HTTP ${status}).`,
+      hint: `Check ${envHint}.`,
+    });
+  }
+  if (status === 400) {
+    return new AppError({
+      code: "VALIDATION_ERROR",
+      status: 400,
+      message: `${providerLabel} rejected the request (HTTP 400).`,
+      hint: safeHint,
+    });
+  }
+  // Preserve 500/502/503/504 (or other status) so orchestrator failover rules are exact.
+  const preservedStatus = status >= 500 && status <= 504 ? status : 502;
+  return new AppError({
+    code: status === 504 ? "AI_TIMEOUT" : "AI_PROVIDER_ERROR",
+    status: preservedStatus,
+    message: `${providerLabel} returned HTTP ${status}.`,
+    hint: safeHint,
+  });
+}
+
 async function fetchWithTimeout(
   url: string,
   init: RequestInit,
   timeoutMs: number,
   providerLabel: string,
+  apiKey: string,
 ): Promise<Response> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -24,7 +76,10 @@ async function fetchWithTimeout(
       code: "AI_PROVIDER_ERROR",
       status: 502,
       message: `Unable to reach ${providerLabel} API.`,
-      hint: error instanceof Error ? error.message : "Check server network access.",
+      hint: sanitizeUpstreamMessage(
+        error instanceof Error ? error.message : "Check server network access.",
+        apiKey,
+      ),
     });
   } finally {
     clearTimeout(timer);
@@ -62,25 +117,18 @@ async function callGemini(
     },
     config.timeoutMs,
     "Google Gemini",
+    config.apiKey,
   );
-
-  if (res.status === 429) {
-    throw new AppError({
-      code: "RATE_LIMIT",
-      status: 429,
-      message: "Google Gemini rate limit reached.",
-      hint: "Wait a moment and retry your request.",
-    });
-  }
 
   if (!res.ok) {
     const bodyText = await res.text().catch(() => "");
-    throw new AppError({
-      code: "AI_PROVIDER_ERROR",
-      status: 502,
-      message: `Google Gemini returned HTTP ${res.status}.`,
-      hint: bodyText.slice(0, 240) || "Check GEMINI_API_KEY and GEMINI_MODEL in .env.local.",
-    });
+    throw mapHttpError(
+      res.status,
+      "Google Gemini",
+      bodyText,
+      config.apiKey,
+      "GEMINI_API_KEY and GEMINI_MODEL in .env.local",
+    );
   }
 
   const data = (await res.json()) as {
@@ -107,51 +155,51 @@ async function callGemini(
   };
 }
 
-async function callOpenAI(
+async function callOpenAiCompatible(
   config: AiProviderConfig,
   req: AiCompletionRequest,
+  options: {
+    url: string;
+    label: string;
+    envHint: string;
+    includeResponseFormat: boolean;
+    extraHeaders?: Record<string, string>;
+    defaultMaxTokens?: number;
+  },
 ): Promise<AiCompletionResult> {
   const started = Date.now();
+  const payload: Record<string, unknown> = {
+    model: config.model,
+    temperature: req.temperature ?? 0.4,
+    max_tokens: req.maxTokens ?? options.defaultMaxTokens ?? 8192,
+    messages: [
+      { role: "system", content: req.systemPrompt },
+      { role: "user", content: req.userPrompt },
+    ],
+  };
+  if (options.includeResponseFormat) {
+    payload.response_format = { type: "json_object" };
+  }
+
   const res = await fetchWithTimeout(
-    "https://api.openai.com/v1/chat/completions",
+    options.url,
     {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${config.apiKey}`,
+        ...(options.extraHeaders ?? {}),
       },
-      body: JSON.stringify({
-        model: config.model,
-        temperature: req.temperature ?? 0.4,
-        max_tokens: req.maxTokens ?? 4096,
-        response_format: { type: "json_object" },
-        messages: [
-          { role: "system", content: req.systemPrompt },
-          { role: "user", content: req.userPrompt },
-        ],
-      }),
+      body: JSON.stringify(payload),
     },
     config.timeoutMs,
-    "OpenAI",
+    options.label,
+    config.apiKey,
   );
-
-  if (res.status === 429) {
-    throw new AppError({
-      code: "RATE_LIMIT",
-      status: 429,
-      message: "OpenAI rate limit reached.",
-      hint: "Wait a moment and retry your request.",
-    });
-  }
 
   if (!res.ok) {
     const bodyText = await res.text().catch(() => "");
-    throw new AppError({
-      code: "AI_PROVIDER_ERROR",
-      status: 502,
-      message: `OpenAI returned HTTP ${res.status}.`,
-      hint: bodyText.slice(0, 240) || "Check OPENAI_API_KEY and OPENAI_MODEL in .env.local.",
-    });
+    throw mapHttpError(res.status, options.label, bodyText, config.apiKey, options.envHint);
   }
 
   const data = (await res.json()) as {
@@ -162,13 +210,13 @@ async function callOpenAI(
     throw new AppError({
       code: "AI_OUTPUT_INVALID",
       status: 502,
-      message: "OpenAI returned an empty response.",
+      message: `${options.label} returned an empty response.`,
     });
   }
 
   return {
     rawText,
-    provider: "openai",
+    provider: config.provider,
     model: config.model,
     durationMs: Date.now() - started,
   };
@@ -198,25 +246,18 @@ async function callAnthropic(
     },
     config.timeoutMs,
     "Anthropic",
+    config.apiKey,
   );
-
-  if (res.status === 429) {
-    throw new AppError({
-      code: "RATE_LIMIT",
-      status: 429,
-      message: "Anthropic rate limit reached.",
-      hint: "Wait a moment and retry your request.",
-    });
-  }
 
   if (!res.ok) {
     const bodyText = await res.text().catch(() => "");
-    throw new AppError({
-      code: "AI_PROVIDER_ERROR",
-      status: 502,
-      message: `Anthropic returned HTTP ${res.status}.`,
-      hint: bodyText.slice(0, 240) || "Check ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env.local.",
-    });
+    throw mapHttpError(
+      res.status,
+      "Anthropic",
+      bodyText,
+      config.apiKey,
+      "ANTHROPIC_API_KEY and ANTHROPIC_MODEL in .env.local",
+    );
   }
 
   const data = (await res.json()) as {
@@ -252,8 +293,35 @@ export async function invokeAiProvider(
   switch (config.provider) {
     case "gemini":
       return callGemini(config, req);
+    case "groq":
+      return callOpenAiCompatible(config, req, {
+        url: "https://api.groq.com/openai/v1/chat/completions",
+        label: "Groq",
+        envHint: "GROQ_API_KEY and GROQ_MODEL in .env.local",
+        includeResponseFormat: true,
+        defaultMaxTokens: 8192,
+      });
+    case "openrouter":
+      return callOpenAiCompatible(config, req, {
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        label: "OpenRouter",
+        envHint: "OPENROUTER_API_KEY and OPENROUTER_MODEL in .env.local",
+        // Omit response_format so free OpenRouter models that lack strict json_object mode do not 400.
+        includeResponseFormat: false,
+        extraHeaders: {
+          "HTTP-Referer": "https://teacher-ai-lyart.vercel.app",
+          "X-Title": "TEACHER AI",
+        },
+        defaultMaxTokens: 8192,
+      });
     case "openai":
-      return callOpenAI(config, req);
+      return callOpenAiCompatible(config, req, {
+        url: "https://api.openai.com/v1/chat/completions",
+        label: "OpenAI",
+        envHint: "OPENAI_API_KEY and OPENAI_MODEL in .env.local",
+        includeResponseFormat: true,
+        defaultMaxTokens: 4096,
+      });
     case "anthropic":
       return callAnthropic(config, req);
   }
